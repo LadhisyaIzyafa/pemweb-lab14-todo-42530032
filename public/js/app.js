@@ -158,6 +158,20 @@ const getPriorityClass = (priority) => {
 };
 
 // Render daftar tugas secara aman
+// Lab Challenge: Penanda Tenggat Waktu
+const isOverdue = (task) => {
+    const now = new Date();
+
+    const today = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        String(now.getDate()).padStart(2, '0')
+    ].join('-');
+
+    return !task.is_done &&
+        Boolean(task.due_date) &&
+        task.due_date < today;
+};
 const renderTasks = (tasks) => {
     if (tasks.length === 0) {
         setViewState(
@@ -180,6 +194,9 @@ const renderTasks = (tasks) => {
             : 'task-item';
 
         li.dataset.id = task.id;
+        if (isOverdue(task)) {
+            li.classList.add('is-overdue');
+        }
 
         // Bagian kiri
         const left = document.createElement('div');
@@ -225,6 +242,13 @@ const renderTasks = (tasks) => {
             meta.appendChild(duePill);
         }
 
+        if (isOverdue(task)) {
+            const overdueBadge = document.createElement('span');
+            overdueBadge.className = 'pill pill-overdue';
+            overdueBadge.textContent = 'Terlambat';
+            
+            meta.appendChild(overdueBadge);
+        }
         info.append(titleEl, meta);
         left.append(checkbox, info);
 
